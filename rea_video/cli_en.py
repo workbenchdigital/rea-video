@@ -32,6 +32,7 @@ HELP = {
     "decompose.no_asr": "skip local speech recognition (runs only with rea-video[asr]: transcribes lines and timing from the vocal stem; downloads about 160 MB on first use)",
     "decompose.asr_lang": "speech language: auto (default, SenseVoice detects Chinese / English / Japanese / Korean / Cantonese), bn Bengali (downloads about 90 MB on first use); set a default with prefs asr_lang",
     "decompose.no_speakers": "skip speaker separation (runs only with rea-video[asr]: finds who speaks when and writes stems/voice_S1.wav per speaker; downloads about 35 MB on first use)",
+    "decompose.cut_detector": "cut detector: builtin (default) or transnetv2 (needs a second Python environment with TensorFlow, see transnet.py); or set REA_VIDEO_CUT_DETECTOR",
     "decompose.no_survey": "with VLM, skip the overview and close-up pass (use only the cut detector's cuts)",
     "decompose.no_stems": "skip voice / music separation (by default writes stems/original.wav, vocals.wav, music.wav)",
     "decompose.no_moments": "skip special moments (magic reveals, twists, climaxes, mistakes); with VLM they are searched by default, about 3-5 extra calls",

@@ -103,7 +103,8 @@ def cmd_decompose(args) -> int:
     b = decompose(args.video, out, use_vlm=use_vlm, whole_vlm=not args.no_whole, ocr=not args.no_ocr,
                   workers=args.workers, engine=args.engine or pref("engine"), platform_meta=meta, stems=stems,
                   packaging=not args.no_packaging, lang=lang, asr=not args.no_asr, max_shots_vlm=max(1, args.max_vlm_shots),
-                  speakers=not args.no_speakers, survey=not args.no_survey, moments=not args.no_moments)
+                  speakers=not args.no_speakers, survey=not args.no_survey, moments=not args.no_moments,
+                  cut_detector=args.cut_detector or os.environ.get("REA_VIDEO_CUT_DETECTOR", "builtin"))
     print(json.dumps({"out": str(out), "verdict": b["summary"]["verdict"], "shots": b["summary"]["shots"],
                       "confidence": b["summary"]["confidence"], "vlm": b["summary"]["vlm"],
                       "report": str(out / "report.html")}, ensure_ascii=False, indent=2))
@@ -909,6 +910,7 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--no-speakers", action="store_true", help="不区分说话人（装了 rea-video[asr] 才会做：在人声干声上分出谁在什么时候说话，多人时每人输出一条 stems/voice_S1.wav；首次使用下载约 35 MB 模型）")
     d.add_argument("--no-survey", action="store_true", help="开 VLM 时也不做总览 + 局部细看（只用切镜检测器的切点）")
     d.add_argument("--no-stems", action="store_true", help="不做人声/配乐分离（默认会输出 stems/original.wav、vocals.wav、music.wav）")
+    d.add_argument("--cut-detector", choices=("builtin", "transnetv2"), help="切镜检测器：builtin（默认）或 transnetv2（需要第二个带 TensorFlow 的 Python 环境，见 transnet.py）；也可用环境变量 REA_VIDEO_CUT_DETECTOR")
     d.add_argument("--no-moments", action="store_true", help="不找特殊时刻（魔术揭秘、反转、高潮、穿帮）；开 VLM 时默认会找，约多 3–5 次调用")
     d.set_defaults(func=cmd_decompose)
 

@@ -127,7 +127,8 @@ def decode_fingerprint() -> str:
 def decompose(video: str | Path, out_dir: str | Path, *, use_vlm: bool = False, whole_vlm: bool = True,
               ocr: bool = True, workers: int = 3, engine: str | None = None, max_shots_vlm: int = 60,
               platform_meta: dict | None = None, stems: bool = True, memory: bool = True, packaging: bool = True, asr: bool = True,
-              lang: str = "zh", speakers: bool = True, survey: bool = True, moments: bool = True) -> dict:
+              lang: str = "zh", speakers: bool = True, survey: bool = True, moments: bool = True,
+              cut_detector: str = "builtin") -> dict:
     lang = set_lang(lang)
     require_tools()
     t0 = time.time()
@@ -141,6 +142,12 @@ def decompose(video: str | Path, out_dir: str | Path, *, use_vlm: bool = False, 
     track = build_track(str(video), info)
     shots = detect_shots(track)
     LOG.info("detected %d shots", len(shots))
+    if cut_detector == "transnetv2":  # cut list from TransNetV2; transitions the built-in detector measured at the same frame are kept
+        from .shots import shots_from_cuts
+        from .transnet import detect_cuts
+
+        shots = shots_from_cuts(track, shots, detect_cuts(video, track.n, track.fps))
+        LOG.info("TransNetV2: %d shots", len(shots))
     # the survey (overview first, closer looks where needed): an agent's answers from `rea-video survey`, or the VLM's
     from .survey import key_frames, load_timeline, run as run_survey, source_at, vlm_asker
 
